@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories:
+      - /
+      - /contrib/issue-stake-liquify
+      - /contrib/update-genesis-validators
+    schedule:
+      interval: weekly
+    # Keep security updates without enabling routine version PRs.
+    open-pull-requests-limit: 0
+    ignore:
+      # Review go-ethereum changes together with Kava and Ethermint.
+      - dependency-name: github.com/ethereum/go-ethereum
