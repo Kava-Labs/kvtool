@@ -27,7 +27,6 @@
             { "subspace": "cdp", "key": "CollateralParams" },
             { "subspace": "cdp", "key": "DebtParam" },
             { "subspace": "incentive", "key": "Active" },
-            { "subspace": "kavadist", "key": "Active" },
             { "subspace": "pricefeed", "key": "Markets" },
             { "subspace": "hard", "key": "MoneyMarkets" },
             { "subspace": "hard", "key": "MinimumBorrowUSDValue" }

@@ -1,12 +1,14 @@
 package generate
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/otiai10/copy"
 )
@@ -45,8 +47,39 @@ func GenerateKavaConfig(kavaConfigTemplate, generatedConfigDir, dbBackend string
 		return err
 	}
 
-	configTomlPath := path.Join(generatedConfigDir, "kava", "initstate", ".kava", "config", "config.toml")
-	return changeConfigTomlDbBackend(configTomlPath, dbBackend)
+	configDir := filepath.Join(generatedConfigDir, "kava", "initstate", ".kava", "config")
+	if kavaConfigTemplate == "master" {
+		// Block 1 uses genesis time. A stale timestamp would pay years of
+		// Community rewards at block 2 and exhaust the local test balance.
+		if err := setGenesisTime(filepath.Join(configDir, "genesis.json"), time.Now().UTC()); err != nil {
+			return fmt.Errorf("set local Kava genesis time: %w", err)
+		}
+	}
+	return changeConfigTomlDbBackend(filepath.Join(configDir, "config.toml"), dbBackend)
+}
+
+func setGenesisTime(file string, now time.Time) error {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	// Preserve all application values, including numbers larger than 2^53.
+	var genesis map[string]json.RawMessage
+	if err := json.Unmarshal(data, &genesis); err != nil {
+		return err
+	}
+	if _, ok := genesis["genesis_time"]; !ok {
+		return fmt.Errorf("missing genesis_time in %s", file)
+	}
+	genesis["genesis_time"], err = now.MarshalJSON()
+	if err != nil {
+		return err
+	}
+	data, err = json.MarshalIndent(genesis, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, append(data, '\n'), 0644)
 }
 
 func GenerateBnbConfig(generatedConfigDir string) error {
@@ -144,11 +177,12 @@ func GenerateKavaPruningConfig(kavaConfigTemplate, generatedConfigDir, dbBackend
 		return err
 	}
 
-	// copy genesis file from kava template
-	if err := copy.Copy(
-		filepath.Join(ConfigTemplatesDir, "kava", kavaConfigTemplate, "initstate", ".kava", "config", "genesis.json"),
-		filepath.Join(serviceDir, "shared", "genesis.json"),
-	); err != nil {
+	// Use the validator's exact genesis time when generating both nodes.
+	genesis := filepath.Join(generatedConfigDir, "kava", "initstate", ".kava", "config", "genesis.json")
+	if _, err := os.Stat(genesis); os.IsNotExist(err) {
+		genesis = filepath.Join(ConfigTemplatesDir, "kava", kavaConfigTemplate, "initstate", ".kava", "config", "genesis.json")
+	}
+	if err := copy.Copy(genesis, filepath.Join(serviceDir, "shared", "genesis.json")); err != nil {
 		return err
 	}
 
