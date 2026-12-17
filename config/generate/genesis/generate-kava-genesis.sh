@@ -260,8 +260,9 @@ export bridge_relayer
 add-eth-genesis-account-key bridge_relayer '.kava.users.bridge_relayer' 1000000000000ukava
 
 # Accounts without keys
-# issuance module
-add-genesis-account kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w 1000000000000ukava,1000000000000swp,1000000000000hard
+# Split the existing ukava allocation between KavaDist and Community.
+add-genesis-account kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w 500000000000ukava,1000000000000swp,1000000000000hard
+add-genesis-account kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5 500000000000ukava
 # swap module
 add-genesis-account kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu 5000000000ukava,200000000btcb,1000000000hard,5000000000swp,103000000000usdx
 # Back the fractional evmutil balances in the module account (2 ukava).
@@ -316,8 +317,15 @@ set-app-state cdp.params.collateral_params
 # x/committee (uses $committee)
 set-app-state committee.committees
 
-# x/distribution: set community tax
-jq '.app_state.distribution.params.community_tax = "0.750000000000000000"' $DATA/config/genesis.json | sponge $DATA/config/genesis.json
+# Pay staking rewards from Community at the mainnet rate without minting.
+jq '
+  .app_state.community.params.staking_rewards_per_second = "317097.919837645865043125" |
+  .app_state.distribution.params.community_tax = "0.000000000000000000" |
+  .app_state.mint.minter.inflation = "0.000000000000000000" |
+  .app_state.mint.params.inflation_min = "0.000000000000000000" |
+  .app_state.mint.params.inflation_max = "0.000000000000000000" |
+  .app_state.mint.params.blocks_per_year = "5256000"
+' $DATA/config/genesis.json | sponge $DATA/config/genesis.json
 
 # x/earn
 set-app-state earn.params.allowed_vaults
@@ -394,11 +402,6 @@ set-app-state issuance.params.assets '
       time_period: "0s"
     }
 }]'
-
-# x/mint
-# jq '.app_state.mint.params.mint_denom = "ukava"' $DATA/config/genesis.json | sponge $DATA/config/genesis.json
-jq '.app_state.mint.params.inflation_min = "0.750000000000000000"' $DATA/config/genesis.json | sponge $DATA/config/genesis.json
-jq '.app_state.mint.params.inflation_max = "0.750000000000000000"' $DATA/config/genesis.json | sponge $DATA/config/genesis.json
 
 # x/pricefeed (uses $oracle)
 set-app-state pricefeed
