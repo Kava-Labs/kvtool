@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-func TestKavaGenesisTime(t *testing.T) {
+func TestKavaGenesis(t *testing.T) {
 	prev := ConfigTemplatesDir
 	ConfigTemplatesDir = filepath.Join("..", "templates")
 	t.Cleanup(func() { ConfigTemplatesDir = prev })
@@ -41,10 +41,22 @@ func TestKavaGenesisTime(t *testing.T) {
 			}
 			if template == "master" {
 				var doc struct {
-					Time time.Time `json:"genesis_time"`
+					Time     time.Time `json:"genesis_time"`
+					AppState struct {
+						Community struct {
+							Params map[string]json.RawMessage `json:"params"`
+						} `json:"community"`
+						KavaDist map[string]json.RawMessage `json:"kavadist"`
+					} `json:"app_state"`
 				}
 				if err := json.Unmarshal(generated, &doc); err != nil {
 					t.Fatal(err)
+				}
+				if params := doc.AppState.Community.Params; len(params) != 1 || string(params["staking_rewards_per_second"]) != `"317097.919837645865043125"` {
+					t.Fatalf("expected only the staking rate in community params, got %s", params)
+				}
+				if doc.AppState.KavaDist == nil || len(doc.AppState.KavaDist) != 0 {
+					t.Fatal("expected an empty kavadist genesis object")
 				}
 				if doc.Time.Before(start) || doc.Time.After(time.Now()) {
 					t.Fatalf("stale genesis time %s", doc.Time)
