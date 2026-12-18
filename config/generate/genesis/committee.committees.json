@@ -26,7 +26,6 @@
             { "subspace": "cdp", "key": "DistributionFrequency" },
             { "subspace": "cdp", "key": "CollateralParams" },
             { "subspace": "cdp", "key": "DebtParam" },
-            { "subspace": "incentive", "key": "Active" },
             { "subspace": "pricefeed", "key": "Markets" },
             { "subspace": "hard", "key": "MoneyMarkets" },
             { "subspace": "hard", "key": "MinimumBorrowUSDValue" }
@@ -76,10 +75,7 @@
           "@type": "/kava.committee.v1beta1.ParamsChangePermission",
           "allowed_params_changes": [
             { "subspace": "hard", "key": "MoneyMarkets" },
-            { "subspace": "hard", "key": "MinimumBorrowUSDValue" },
-            { "subspace": "incentive", "key": "HardSupplyRewardPeriods" },
-            { "subspace": "incentive", "key": "HardBorrowRewardPeriods" },
-            { "subspace": "incentive", "key": "HardDelegatorRewardPeriods" }
+            { "subspace": "hard", "key": "MinimumBorrowUSDValue" }
           ]
         }
       ],
@@ -102,9 +98,7 @@
           "@type": "/kava.committee.v1beta1.ParamsChangePermission",
           "allowed_params_changes": [
             { "subspace": "swap", "key": "AllowedPools" },
-            { "subspace": "swap", "key": "SwapFee" },
-            { "subspace": "incentive", "key": "DelegatorRewardPeriods" },
-            { "subspace": "incentive", "key": "SwapRewardPeriods" }
+            { "subspace": "swap", "key": "SwapFee" }
           ]
         }
       ],

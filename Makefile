@@ -10,7 +10,7 @@ generate-kava-genesis-with-keys:
 	REPLACE_ACCOUNT_KEYS=true bash ./config/generate/genesis/generate-kava-genesis.sh
 
 generate-ibc-genesis:
-	CHAIN_ID=kavalocalnet_8889-2 DEST=./config/templates/ibcchain/master/initstate/.kava DENOM=uatom SKIP_INCENTIVES=true bash ./config/generate/genesis/generate-kava-genesis.sh
+	CHAIN_ID=kavalocalnet_8889-2 DEST=./config/templates/ibcchain/master/initstate/.kava DENOM=uatom bash ./config/generate/genesis/generate-kava-genesis.sh
 
 # utility command to get posted_prices for pricefeed genesis w/ current market prices
 # make -s get-updated-prices | pbcopy
