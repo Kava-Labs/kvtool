@@ -13,7 +13,6 @@
 #          and then a final find&replace for ukava -> $DENOM
 # - REPLACE_ACCOUNT_KEYS: Removes and replaces the account keys in the template.
 #                         This will always result in a diff because creation time is baked into the keyfiles.
-# - SKIP_INCENTIVES: Ignore setting genesis.app_state.incentive.params
 
 set -e
 
@@ -380,13 +379,6 @@ jq '.app_state.gov.params.voting_period = "30s"' $DATA/config/genesis.json | spo
 
 # x/hard: money markets (Kava Lend)
 set-app-state hard.params.money_markets
-
-# x/incentive params
-if [ "$SKIP_INCENTIVES" != true ]; then
-  set-app-state incentive.params
-fi
-
-# # TODO: are nonempty swap claims important?
 
 # x/issuance assets
 set-app-state issuance.params.assets '
