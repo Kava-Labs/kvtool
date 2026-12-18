@@ -1336,9 +1336,7 @@
     },
     "community": {
       "params": {
-        "upgrade_time_disable_inflation": "0001-01-01T00:00:00Z",
-        "staking_rewards_per_second": "317097.919837645865043125",
-        "upgrade_time_set_staking_rewards_per_second": "0.000000000000000000"
+        "staking_rewards_per_second": "317097.919837645865043125"
       },
       "staking_rewards_state": {
         "last_accumulation_time": "0001-01-01T00:00:00Z",
@@ -3216,18 +3214,7 @@
       },
       "supplies": []
     },
-    "kavadist": {
-      "params": {
-        "active": false,
-        "periods": [],
-        "infrastructure_params": {
-          "infrastructure_periods": [],
-          "core_rewards": [],
-          "partner_rewards": []
-        }
-      },
-      "previous_block_time": "1970-01-01T00:00:01Z"
-    },
+    "kavadist": {},
     "liquid": {},
     "metrics": {},
     "mint": {
