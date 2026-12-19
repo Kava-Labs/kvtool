@@ -49,6 +49,7 @@ func TestKavaGenesis(t *testing.T) {
 					Incentive map[string]json.RawMessage `json:"incentive"`
 					Committee json.RawMessage            `json:"committee"`
 					EVM       json.RawMessage            `json:"evm"`
+					Authz     json.RawMessage            `json:"authz"`
 				} `json:"app_state"`
 			}
 			if err := json.Unmarshal(generated, &doc); err != nil {
@@ -77,6 +78,9 @@ func TestKavaGenesis(t *testing.T) {
 				if doc.AppState.KavaDist == nil || len(doc.AppState.KavaDist) != 0 {
 					t.Fatal("expected an empty kavadist genesis object")
 				}
+				checkLiquidMessages(t, doc.AppState.EVM, doc.AppState.Authz)
+				checkLiquidMessages(t, read(filepath.Join("genesis", "evm.params.eip712_allowed_msgs.json")),
+					read(filepath.Join("genesis", "authz.authorization.json")))
 				if doc.Time.Before(start) || doc.Time.After(time.Now()) {
 					t.Fatalf("stale genesis time %s", doc.Time)
 				}
@@ -88,5 +92,30 @@ func TestKavaGenesis(t *testing.T) {
 				t.Fatal("pruning and validator genesis differ")
 			}
 		})
+	}
+}
+
+func checkLiquidMessages(t *testing.T, signing, grants []byte) {
+	t.Helper()
+	for _, url := range []string{
+		"/kava.liquid.v1beta1.MsgMintDerivative",
+		"/kava.router.v1beta1.MsgMintDeposit",
+		"/kava.router.v1beta1.MsgDelegateMintDeposit",
+	} {
+		if bytes.Contains(signing, []byte(url)) || bytes.Contains(grants, []byte(url)) {
+			t.Errorf("retired entry in EIP-712 or Authz genesis: %s", url)
+		}
+	}
+	for _, url := range []string{
+		"/kava.liquid.v1beta1.MsgBurnDerivative",
+		"/kava.router.v1beta1.MsgWithdrawBurn",
+		"/kava.router.v1beta1.MsgWithdrawBurnUndelegate",
+	} {
+		if !bytes.Contains(signing, []byte(`"`+url+`"`)) {
+			t.Errorf("missing EIP-712 exit: %s", url)
+		}
+	}
+	if !bytes.Contains(grants, []byte("/kava.liquid.v1beta1.MsgBurnDerivative")) {
+		t.Error("missing Liquid burn grant")
 	}
 }
