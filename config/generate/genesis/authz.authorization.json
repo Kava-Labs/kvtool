@@ -182,15 +182,6 @@
   {
     "authorization": {
       "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
-      "msg": "/kava.liquid.v1beta1.MsgMintDerivative"
-    },
-    "expiration": null,
-    "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
-    "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
-  },
-  {
-    "authorization": {
-      "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
       "msg": "/kava.swap.v1beta1.MsgDeposit"
     },
     "expiration": null,
