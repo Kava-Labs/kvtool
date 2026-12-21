@@ -1537,25 +1537,6 @@
             "nested_types": []
           },
           {
-            "msg_type_url": "/kava.earn.v1beta1.MsgDeposit",
-            "msg_value_type_name": "MsgValueEarnDeposit",
-            "value_types": [
-              {
-                "name": "depositor",
-                "type": "string"
-              },
-              {
-                "name": "amount",
-                "type": "Coin"
-              },
-              {
-                "name": "strategy",
-                "type": "int32"
-              }
-            ],
-            "nested_types": []
-          },
-          {
             "msg_type_url": "/kava.earn.v1beta1.MsgWithdraw",
             "msg_value_type_name": "MsgValueEarnWithdraw",
             "value_types": [
@@ -3116,17 +3097,6 @@
     },
     "router": {},
     "savings": {
-      "params": {
-        "supported_denoms": [
-          "bkava-kavavaloper1ypjp0m04pyp73hwgtc0dgkx0e9rrydeckewa42",
-          "usdx",
-          "ukava",
-          "hard",
-          "swp",
-          "bkava",
-          "erc20/multichain/usdc"
-        ]
-      },
       "deposits": []
     },
     "slashing": {

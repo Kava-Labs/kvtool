@@ -47,6 +47,7 @@ func TestKavaGenesis(t *testing.T) {
 					} `json:"community"`
 					KavaDist  map[string]json.RawMessage `json:"kavadist"`
 					Incentive map[string]json.RawMessage `json:"incentive"`
+					Savings   map[string]json.RawMessage `json:"savings"`
 					Committee json.RawMessage            `json:"committee"`
 					EVM       json.RawMessage            `json:"evm"`
 					Authz     json.RawMessage            `json:"authz"`
@@ -58,7 +59,18 @@ func TestKavaGenesis(t *testing.T) {
 			if template == "v0.28" && doc.AppState.Incentive["params"] == nil {
 				t.Fatal("missing v0.28 incentive parameters")
 			}
+			if template == "v0.28" && doc.AppState.Savings["params"] == nil {
+				t.Fatal("missing v0.28 savings parameters")
+			}
 			if template == "master" {
+				savings := doc.AppState.Savings
+				var deposits []json.RawMessage
+				if err := json.Unmarshal(savings["deposits"], &deposits); err != nil {
+					t.Fatal(err)
+				}
+				if len(savings) != 1 || deposits == nil || len(deposits) != 0 {
+					t.Fatalf("expected only empty savings deposits, got %s", savings)
+				}
 				if doc.AppState.Incentive == nil || len(doc.AppState.Incentive) != 0 {
 					t.Fatal("expected an empty incentive genesis object")
 				}
@@ -78,8 +90,8 @@ func TestKavaGenesis(t *testing.T) {
 				if doc.AppState.KavaDist == nil || len(doc.AppState.KavaDist) != 0 {
 					t.Fatal("expected an empty kavadist genesis object")
 				}
-				checkLiquidMessages(t, doc.AppState.EVM, doc.AppState.Authz)
-				checkLiquidMessages(t, read(filepath.Join("genesis", "evm.params.eip712_allowed_msgs.json")),
+				checkEntryAndExitMessages(t, doc.AppState.EVM, doc.AppState.Authz)
+				checkEntryAndExitMessages(t, read(filepath.Join("genesis", "evm.params.eip712_allowed_msgs.json")),
 					read(filepath.Join("genesis", "authz.authorization.json")))
 				if doc.Time.Before(start) || doc.Time.After(time.Now()) {
 					t.Fatalf("stale genesis time %s", doc.Time)
@@ -95,12 +107,14 @@ func TestKavaGenesis(t *testing.T) {
 	}
 }
 
-func checkLiquidMessages(t *testing.T, signing, grants []byte) {
+func checkEntryAndExitMessages(t *testing.T, signing, grants []byte) {
 	t.Helper()
 	for _, url := range []string{
 		"/kava.liquid.v1beta1.MsgMintDerivative",
 		"/kava.router.v1beta1.MsgMintDeposit",
 		"/kava.router.v1beta1.MsgDelegateMintDeposit",
+		"/kava.earn.v1beta1.MsgDeposit",
+		"/kava.savings.v1beta1.MsgDeposit",
 	} {
 		if bytes.Contains(signing, []byte(url)) || bytes.Contains(grants, []byte(url)) {
 			t.Errorf("retired entry in EIP-712 or Authz genesis: %s", url)
@@ -110,6 +124,7 @@ func checkLiquidMessages(t *testing.T, signing, grants []byte) {
 		"/kava.liquid.v1beta1.MsgBurnDerivative",
 		"/kava.router.v1beta1.MsgWithdrawBurn",
 		"/kava.router.v1beta1.MsgWithdrawBurnUndelegate",
+		"/kava.earn.v1beta1.MsgWithdraw",
 	} {
 		if !bytes.Contains(signing, []byte(`"`+url+`"`)) {
 			t.Errorf("missing EIP-712 exit: %s", url)

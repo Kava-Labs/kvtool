@@ -398,11 +398,6 @@ set-app-state issuance.params.assets '
 # x/pricefeed (uses $oracle)
 set-app-state pricefeed
 
-# x/savings supported denoms
-jq '.app_state.savings.params.supported_denoms =
-  [ "bkava-'"$valoper"'", "usdx", "ukava", "hard", "swp", "bkava", "erc20/multichain/usdc" ]' \
-  $DATA/config/genesis.json | sponge $DATA/config/genesis.json
-
 # x/swap (uses $whale)
 set-app-state swap
 
