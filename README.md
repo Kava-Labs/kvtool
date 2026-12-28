@@ -14,8 +14,6 @@ make install
 
 Note that the most accurate documentation lives in the CLI itself. It's recommended you read through `kvtool testnet bootstrap --help`.
 
-Option 1:
-
 The `kvtool testnet bootstrap` command starts a local Kava blockchain as a
 background docker container called `generated-kavanode-1`. The bootstrap command
 only starts the Kava blockchain and Kava REST server services.
@@ -34,25 +32,8 @@ The endpoints are exposed to localhost:
 * EVM JSON-RPC: http://localhost:8545
 * EVM Websocket: http://localhost:8546
 
-Option 2:
-
-To generate a testnet for kava, binance chain, and a deputy that relays swaps between them:
-
-*Note that if you ran `Option 1` previously you may need to run `sudo rm -rf full_configs/generated` before generating a new config.*
-
-```bash
-# Generate a new kvtool configuration based off template files
-kvtool testnet gen-config kava binance deputy --kava.configTemplate master
-
-# Pull latest docker images. Docker must be running.
-cd ./full_configs/generated && docker compose pull
-
-# start the testnet
-kvtool testnet up
-
-# When finished with usage, shut down the processes
-kvtool testnet down
-```
+The master template has no BEP3 atomic swaps. For historical BEP3 tests,
+use the `v0.28` template with a matching Kava v0.28.x image.
 
 ### Flags
 
@@ -123,10 +104,7 @@ $ kvtool testnet bootstrap --kava.configTemplate v0.21 --upgrade-name v0.21.0 --
 
 ## Usage: kvtool testnet
 
-REST APIs for both blockchains are exposed on localhost:
-
-- Kava: http://localhost:1317
-- Binance Chain: http://localhost:8080
+The Kava REST API is available at http://localhost:1317.
 
 You can also interact with the blockchain using the `kava` command line. In a
 new terminal window, set up an alias to `kava` on the dockerized kava node and

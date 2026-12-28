@@ -48,6 +48,7 @@ func TestKavaGenesis(t *testing.T) {
 					Community struct {
 						Params map[string]json.RawMessage `json:"params"`
 					} `json:"community"`
+					BEP3      map[string]json.RawMessage `json:"bep3"`
 					KavaDist  map[string]json.RawMessage `json:"kavadist"`
 					Incentive map[string]json.RawMessage `json:"incentive"`
 					Savings   map[string]json.RawMessage `json:"savings"`
@@ -59,6 +60,9 @@ func TestKavaGenesis(t *testing.T) {
 			if err := json.Unmarshal(generated, &doc); err != nil {
 				t.Fatal(err)
 			}
+			if template == "v0.28" && doc.AppState.BEP3["params"] == nil {
+				t.Fatal("missing v0.28 BEP3 parameters")
+			}
 			if template == "v0.28" && doc.AppState.Incentive["params"] == nil {
 				t.Fatal("missing v0.28 incentive parameters")
 			}
@@ -66,6 +70,9 @@ func TestKavaGenesis(t *testing.T) {
 				t.Fatal("missing v0.28 savings parameters")
 			}
 			if template == "master" {
+				if doc.AppState.BEP3 == nil || len(doc.AppState.BEP3) != 0 {
+					t.Fatal("expected an empty BEP3 genesis object")
+				}
 				savings := doc.AppState.Savings
 				var deposits []json.RawMessage
 				if err := json.Unmarshal(savings["deposits"], &deposits); err != nil {
@@ -83,6 +90,9 @@ func TestKavaGenesis(t *testing.T) {
 					"committee input": read(filepath.Join("genesis", "committee.committees.json")),
 					"EIP-712 input":   read(filepath.Join("genesis", "evm.params.eip712_allowed_msgs.json")),
 				} {
+					if bytes.Contains(data, []byte("bep3")) {
+						t.Errorf("stale BEP3 reference in %s", name)
+					}
 					if bytes.Contains(data, []byte("incentive")) {
 						t.Errorf("stale incentive reference in %s", name)
 					}
@@ -113,6 +123,9 @@ func TestKavaGenesis(t *testing.T) {
 func checkEntryAndExitMessages(t *testing.T, signing, grants []byte) {
 	t.Helper()
 	for _, url := range []string{
+		"/kava.bep3.v1beta1.MsgCreateAtomicSwap",
+		"/kava.bep3.v1beta1.MsgClaimAtomicSwap",
+		"/kava.bep3.v1beta1.MsgRefundAtomicSwap",
 		"/kava.liquid.v1beta1.MsgMintDerivative",
 		"/kava.router.v1beta1.MsgMintDeposit",
 		"/kava.router.v1beta1.MsgDelegateMintDeposit",
