@@ -39,6 +39,9 @@ func TestKavaGenesis(t *testing.T) {
 			if template == "v0.28" && !bytes.Equal(generated, original) {
 				t.Fatal("changed frozen v0.28 genesis")
 			}
+			if template == "v0.28" && bytes.Contains(generated, []byte("MsgBurnUndelegate")) {
+				t.Fatal("unexpected wallet unbonding message in v0.28 genesis")
+			}
 			var doc struct {
 				Time     time.Time `json:"genesis_time"`
 				AppState struct {
@@ -122,15 +125,19 @@ func checkEntryAndExitMessages(t *testing.T, signing, grants []byte) {
 	}
 	for _, url := range []string{
 		"/kava.liquid.v1beta1.MsgBurnDerivative",
+		"/kava.liquid.v1beta1.MsgBurnUndelegate",
 		"/kava.router.v1beta1.MsgWithdrawBurn",
 		"/kava.router.v1beta1.MsgWithdrawBurnUndelegate",
 		"/kava.earn.v1beta1.MsgWithdraw",
 	} {
-		if !bytes.Contains(signing, []byte(`"`+url+`"`)) {
-			t.Errorf("missing EIP-712 exit: %s", url)
+		if bytes.Count(signing, []byte(`"`+url+`"`)) != 1 {
+			t.Errorf("expected exactly one EIP-712 exit for %s", url)
 		}
 	}
 	if !bytes.Contains(grants, []byte("/kava.liquid.v1beta1.MsgBurnDerivative")) {
 		t.Error("missing Liquid burn grant")
+	}
+	if bytes.Contains(grants, []byte("/kava.liquid.v1beta1.MsgBurnUndelegate")) {
+		t.Error("unexpected wallet unbonding grant")
 	}
 }
