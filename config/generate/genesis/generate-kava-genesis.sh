@@ -28,8 +28,8 @@ SED_CMD="sed -i=''"
 
 # set-app-state loads a json file in this directory and sets the app_state value matched by the filename.
 # files may contains bash variables exported from this file.
-# example: set-app-state bep3.params.asset_params
-# this will set .app_state.bep3.params.asset_params to the contents of bep3.params.asset_params.json
+# example: set-app-state cdp.params.collateral_params
+# this will set .app_state.cdp.params.collateral_params to the contents of cdp.params.collateral_params.json
 # optionally, include a jq manipulation of the contents:
 # example: set-app-state issuance.params.assets '[ .[] | { hello: . } ]'
 function set-app-state {
@@ -184,7 +184,7 @@ $BINARY gentx validator 1000000000"$DENOM" \
 
 $BINARY collect-gentxs
 
-# Bep3 Deputies
+# Keep the former deputies as funded test accounts.
 bnb_cold=$(get-address '.kava.deputys.bnb.cold_wallet')
 export bnb_cold
 add-genesis-account-key deputy-bnb-cold '.kava.deputys.bnb.cold_wallet' 1000000000000ukava
@@ -305,9 +305,6 @@ jq '.app_state.auction.params.forward_bid_duration = "28800s"' $DATA/config/gene
 
 # x/authz authorizations for community module
 set-app-state authz.authorization
-
-# x/bep3 assets
-set-app-state bep3.params.asset_params
 
 # x/cdp params
 jq '.app_state.cdp.params.global_debt_limit.amount = "181350010000000"' $DATA/config/genesis.json | sponge $DATA/config/genesis.json

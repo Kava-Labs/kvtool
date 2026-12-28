@@ -17,7 +17,6 @@
             { "subspace": "auction", "key": "IncrementSurplus" },
             { "subspace": "auction", "key": "IncrementDebt" },
             { "subspace": "auction", "key": "IncrementCollateral" },
-            { "subspace": "bep3", "key": "AssetParams" },
             { "subspace": "cdp", "key": "GlobalDebtLimit" },
             { "subspace": "cdp", "key": "SurplusThreshold" },
             { "subspace": "cdp", "key": "SurplusLot" },
