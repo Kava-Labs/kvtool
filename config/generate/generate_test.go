@@ -60,6 +60,9 @@ func TestKavaGenesis(t *testing.T) {
 			if err := json.Unmarshal(generated, &doc); err != nil {
 				t.Fatal(err)
 			}
+			if template == "v0.28" && bytes.Count(doc.AppState.Committee, []byte("/kava.committee.v1beta1.TokenCommittee")) != 2 {
+				t.Fatal("expected both v0.28 token committees")
+			}
 			if template == "v0.28" && doc.AppState.BEP3["params"] == nil {
 				t.Fatal("missing v0.28 BEP3 parameters")
 			}
@@ -70,6 +73,14 @@ func TestKavaGenesis(t *testing.T) {
 				t.Fatal("missing v0.28 savings parameters")
 			}
 			if template == "master" {
+				var state struct {
+					Committees json.RawMessage `json:"committees"`
+				}
+				if err := json.Unmarshal(doc.AppState.Committee, &state); err != nil {
+					t.Fatal(err)
+				}
+				checkMemberCommittees(t, state.Committees)
+				checkMemberCommittees(t, read(filepath.Join("genesis", "committee.committees.json")))
 				if doc.AppState.BEP3 == nil || len(doc.AppState.BEP3) != 0 {
 					t.Fatal("expected an empty BEP3 genesis object")
 				}
@@ -152,5 +163,32 @@ func checkEntryAndExitMessages(t *testing.T, signing, grants []byte) {
 	}
 	if bytes.Contains(grants, []byte("/kava.liquid.v1beta1.MsgBurnUndelegate")) {
 		t.Error("unexpected wallet unbonding grant")
+	}
+}
+
+// The testnet bootstrap uses member committee 3 to schedule upgrades.
+func checkMemberCommittees(t *testing.T, data []byte) {
+	t.Helper()
+	var committees []struct {
+		Type string `json:"@type"`
+		Base struct {
+			ID          string          `json:"id"`
+			Permissions json.RawMessage `json:"permissions"`
+		} `json:"base_committee"`
+	}
+	if err := json.Unmarshal(data, &committees); err != nil {
+		t.Fatal(err)
+	}
+	if len(committees) != 3 {
+		t.Fatalf("expected three member committees, got %d", len(committees))
+	}
+	for i, id := range []string{"1", "2", "3"} {
+		c := committees[i]
+		if c.Type != "/kava.committee.v1beta1.MemberCommittee" || c.Base.ID != id {
+			t.Errorf("expected member committee %s, got %s with ID %s", id, c.Type, c.Base.ID)
+		}
+		if id == "3" && !bytes.Contains(c.Base.Permissions, []byte("/kava.committee.v1beta1.GodPermission")) {
+			t.Error("missing testnet upgrade permission")
+		}
 	}
 }
