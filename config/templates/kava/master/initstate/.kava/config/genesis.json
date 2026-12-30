@@ -436,42 +436,6 @@
           "expiration": null,
           "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
           "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
-        },
-        {
-          "authorization": {
-            "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
-            "msg": "/kava.swap.v1beta1.MsgDeposit"
-          },
-          "expiration": null,
-          "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
-          "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
-        },
-        {
-          "authorization": {
-            "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
-            "msg": "/kava.swap.v1beta1.MsgSwapExactForTokens"
-          },
-          "expiration": null,
-          "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
-          "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
-        },
-        {
-          "authorization": {
-            "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
-            "msg": "/kava.swap.v1beta1.MsgSwapForExactTokens"
-          },
-          "expiration": null,
-          "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
-          "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
-        },
-        {
-          "authorization": {
-            "@type": "/cosmos.authz.v1beta1.GenericAuthorization",
-            "msg": "/kava.swap.v1beta1.MsgWithdraw"
-          },
-          "expiration": null,
-          "grantee": "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
-          "granter": "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"
         }
       ]
     },
@@ -734,31 +698,6 @@
           ]
         },
         {
-          "address": "kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu",
-          "coins": [
-            {
-              "denom": "btcb",
-              "amount": "200000000"
-            },
-            {
-              "denom": "hard",
-              "amount": "1000000000"
-            },
-            {
-              "denom": "swp",
-              "amount": "5000000000"
-            },
-            {
-              "denom": "ukava",
-              "amount": "5000000000"
-            },
-            {
-              "denom": "usdx",
-              "amount": "103000000000"
-            }
-          ]
-        },
-        {
           "address": "kava1agcvt07tcw0tglu0hmwdecsnuxp2yd45f3avgm",
           "coins": [
             {
@@ -789,7 +728,7 @@
             },
             {
               "denom": "btcb",
-              "amount": "10000000000000000"
+              "amount": "10000000200000000"
             },
             {
               "denom": "busd",
@@ -797,19 +736,19 @@
             },
             {
               "denom": "hard",
-              "amount": "1000000000000000000"
+              "amount": "1000000001000000000"
             },
             {
               "denom": "swp",
-              "amount": "1000000000000000000"
+              "amount": "1000000005000000000"
             },
             {
               "denom": "ukava",
-              "amount": "1000000000000"
+              "amount": "1005000000000"
             },
             {
               "denom": "usdx",
-              "amount": "10000000000000000"
+              "amount": "10000103000000000"
             },
             {
               "denom": "xrpb",
@@ -3000,133 +2939,7 @@
       "redelegations": [],
       "exported": false
     },
-    "swap": {
-      "params": {
-        "allowed_pools": [
-          {
-            "token_a": "bnb",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "btcb",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "busd",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "hard",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ibc/0471F1C4E7AFD3F07702BEF6DC365268D64570F7C1FDC98EA6098DD6DE59817B",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ibc/27394FB092D2ECCD56123C74F36E4C1F926001CEADA9CA97EA622B25F41E5EB2",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ibc/799FDD409719A1122586A629AE8FCA17380351A51C1F47A80A1B8E7F2A491098",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ibc/B448C0CA358B958301D328CCDC5D5AD642FC30A6D3AE106FF721DB315F3DDE5C",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ibc/B8AF5D92165F35AB31F3FC7C7B444B9D240760FA5D406C49D24862BD0284E395",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "swp",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "ukava",
-            "token_b": "usdx"
-          },
-          {
-            "token_a": "usdx",
-            "token_b": "xrpb"
-          }
-        ],
-        "swap_fee": "0.001500000000000000"
-      },
-      "pool_records": [
-        {
-          "pool_id": "btcb:usdx",
-          "reserves_a": {
-            "amount": "200000000",
-            "denom": "btcb"
-          },
-          "reserves_b": {
-            "amount": "100000000000",
-            "denom": "usdx"
-          },
-          "total_shares": "4472135954"
-        },
-        {
-          "pool_id": "hard:usdx",
-          "reserves_a": {
-            "amount": "1000000000",
-            "denom": "hard"
-          },
-          "reserves_b": {
-            "amount": "1000000000",
-            "denom": "usdx"
-          },
-          "total_shares": "1000000000"
-        },
-        {
-          "pool_id": "swp:usdx",
-          "reserves_a": {
-            "amount": "5000000000",
-            "denom": "swp"
-          },
-          "reserves_b": {
-            "amount": "1000000000",
-            "denom": "usdx"
-          },
-          "total_shares": "2236067977"
-        },
-        {
-          "pool_id": "ukava:usdx",
-          "reserves_a": {
-            "amount": "5000000000",
-            "denom": "ukava"
-          },
-          "reserves_b": {
-            "amount": "1000000000",
-            "denom": "usdx"
-          },
-          "total_shares": "2236067977"
-        }
-      ],
-      "share_records": [
-        {
-          "depositor": "kava173w2zz287s36ewnnkf4mjansnthnnsz7rtrxqc",
-          "pool_id": "btcb:usdx",
-          "shares_owned": "4472135954"
-        },
-        {
-          "depositor": "kava173w2zz287s36ewnnkf4mjansnthnnsz7rtrxqc",
-          "pool_id": "hard:usdx",
-          "shares_owned": "1000000000"
-        },
-        {
-          "depositor": "kava173w2zz287s36ewnnkf4mjansnthnnsz7rtrxqc",
-          "pool_id": "swp:usdx",
-          "shares_owned": "2236067977"
-        },
-        {
-          "depositor": "kava173w2zz287s36ewnnkf4mjansnthnnsz7rtrxqc",
-          "pool_id": "ukava:usdx",
-          "shares_owned": "2236067977"
-        }
-      ]
-    },
+    "swap": {},
     "transfer": {
       "port_id": "transfer",
       "denom_traces": [],
