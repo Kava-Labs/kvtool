@@ -7,6 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 )
 
 func TestKavaGenesis(t *testing.T) {
@@ -52,6 +55,7 @@ func TestKavaGenesis(t *testing.T) {
 					KavaDist  map[string]json.RawMessage `json:"kavadist"`
 					Incentive map[string]json.RawMessage `json:"incentive"`
 					Savings   map[string]json.RawMessage `json:"savings"`
+					Swap      map[string]json.RawMessage `json:"swap"`
 					Committee json.RawMessage            `json:"committee"`
 					EVM       json.RawMessage            `json:"evm"`
 					Authz     json.RawMessage            `json:"authz"`
@@ -72,6 +76,14 @@ func TestKavaGenesis(t *testing.T) {
 			if template == "v0.28" && doc.AppState.Savings["params"] == nil {
 				t.Fatal("missing v0.28 savings parameters")
 			}
+			if template == "v0.28" {
+				swap := doc.AppState.Swap
+				if swap["params"] == nil || bytes.Count(swap["pool_records"], []byte(`"pool_id"`)) != 4 ||
+					bytes.Count(swap["share_records"], []byte(`"depositor"`)) != 4 ||
+					bytes.Count(doc.AppState.Authz, []byte("/kava.swap.v1beta1.")) != 4 {
+					t.Fatal("missing v0.28 Swap parameters, pools, shares or grants")
+				}
+			}
 			if template == "master" {
 				var state struct {
 					Committees json.RawMessage `json:"committees"`
@@ -84,6 +96,10 @@ func TestKavaGenesis(t *testing.T) {
 				if doc.AppState.BEP3 == nil || len(doc.AppState.BEP3) != 0 {
 					t.Fatal("expected an empty BEP3 genesis object")
 				}
+				if doc.AppState.Swap == nil || len(doc.AppState.Swap) != 0 {
+					t.Fatal("expected an empty Swap genesis object")
+				}
+				checkSwapBalances(t, generated, read(filepath.Join(ConfigTemplatesDir, "kava", "v0.28", genesisPath)))
 				savings := doc.AppState.Savings
 				var deposits []json.RawMessage
 				if err := json.Unmarshal(savings["deposits"], &deposits); err != nil {
@@ -131,12 +147,59 @@ func TestKavaGenesis(t *testing.T) {
 	}
 }
 
+// Only whale owned pool shares. The other two users shared its starting funds.
+func checkSwapBalances(t *testing.T, master, frozen []byte) {
+	t.Helper()
+	const (
+		swap      = "kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu"
+		whale     = "kava173w2zz287s36ewnnkf4mjansnthnnsz7rtrxqc"
+		whale2    = "kava1q0dkky0505r555etn6u2nz4h4kjcg5y8dg863a"
+		devWallet = "kava1vlpsrmdyuywvaqrv7rx6xga224sqfwz3fyfhwq"
+	)
+	balances := func(genesis []byte) map[string]sdk.Coins {
+		t.Helper()
+		var doc struct {
+			AppState struct {
+				Bank banktypes.GenesisState `json:"bank"`
+			} `json:"app_state"`
+		}
+		if err := json.Unmarshal(genesis, &doc); err != nil {
+			t.Fatal(err)
+		}
+		result := make(map[string]sdk.Coins)
+		for _, b := range doc.AppState.Bank.Balances {
+			if _, ok := result[b.Address]; ok {
+				t.Fatalf("duplicate balance for %s", b.Address)
+			}
+			result[b.Address] = b.Coins
+		}
+		return result
+	}
+	before, after := balances(frozen), balances(master)
+	if _, ok := after[swap]; ok || len(before[swap]) != 5 {
+		t.Fatal("expected Swap reserves only in v0.28")
+	}
+	for _, addr := range []string{whale, whale2, devWallet} {
+		want := before[addr]
+		if addr == whale {
+			want = want.Add(before[swap]...)
+		}
+		if len(want) == 0 || !after[addr].IsEqual(want) {
+			t.Errorf("balance for %s: got %s, want %s", addr, after[addr], want)
+		}
+	}
+}
+
 func checkEntryAndExitMessages(t *testing.T, signing, grants []byte) {
 	t.Helper()
 	for _, url := range []string{
 		"/kava.bep3.v1beta1.MsgCreateAtomicSwap",
 		"/kava.bep3.v1beta1.MsgClaimAtomicSwap",
 		"/kava.bep3.v1beta1.MsgRefundAtomicSwap",
+		"/kava.swap.v1beta1.MsgDeposit",
+		"/kava.swap.v1beta1.MsgSwapExactForTokens",
+		"/kava.swap.v1beta1.MsgSwapForExactTokens",
+		"/kava.swap.v1beta1.MsgWithdraw",
 		"/kava.liquid.v1beta1.MsgMintDerivative",
 		"/kava.router.v1beta1.MsgMintDeposit",
 		"/kava.router.v1beta1.MsgDelegateMintDeposit",

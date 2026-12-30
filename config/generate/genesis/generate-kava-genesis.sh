@@ -231,11 +231,14 @@ export user
 add-eth-genesis-account-key user '.kava.users.user' 1000000000ukava
 
 ibcdenom='ibc/27394FB092D2ECCD56123C74F36E4C1F926001CEADA9CA97EA622B25F41E5EB2' # ATOM on mainnet
-whalefunds=1000000000000ukava,10000000000000000bkava-"$valoper",10000000000000000bnb,10000000000000000btcb,10000000000000000busd,1000000000000000000hard,1000000000000000000swp,10000000000000000usdx,10000000000000000xrpb
-# whale account
+shared_funds="10000000000000000bkava-$valoper,10000000000000000bnb,10000000000000000busd,10000000000000000xrpb"
+whalefunds="$shared_funds,10000000000000000btcb,1000000000000000000hard,1000000000000000000swp,1000000000000ukava,10000000000000000usdx"
+
+# Only whale owned shares in the four former Swap pools. Include all reserves here.
+lp_funds="$shared_funds,10000000200000000btcb,1000000001000000000hard,1000000005000000000swp,1005000000000ukava,10000103000000000usdx"
 whale=$(get-address '.kava.users.whale')
 export whale
-add-genesis-account-key whale '.kava.users.whale' "$whalefunds"
+add-genesis-account-key whale '.kava.users.whale' "$lp_funds"
 
 # another whale, but setup as EthAccount
 whale2=$(get-address '.kava.users.whale2')
@@ -262,8 +265,6 @@ add-eth-genesis-account-key bridge_relayer '.kava.users.bridge_relayer' 10000000
 # Split the existing ukava allocation between KavaDist and Community.
 add-genesis-account kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w 500000000000ukava,1000000000000swp,1000000000000hard
 add-genesis-account kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5 500000000000ukava
-# swap module
-add-genesis-account kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu 5000000000ukava,200000000btcb,1000000000hard,5000000000swp,103000000000usdx
 # Back the fractional evmutil balances in the module account (2 ukava).
 add-genesis-account kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k "2ukava"
 
@@ -394,9 +395,6 @@ set-app-state issuance.params.assets '
 
 # x/pricefeed (uses $oracle)
 set-app-state pricefeed
-
-# x/swap (uses $whale)
-set-app-state swap
 
 ########################
 ##### CHANGE DENOM #####

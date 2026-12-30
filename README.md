@@ -32,8 +32,9 @@ The endpoints are exposed to localhost:
 * EVM JSON-RPC: http://localhost:8545
 * EVM Websocket: http://localhost:8546
 
-The master template has no BEP3 atomic swaps. For historical BEP3 tests,
-use the `v0.28` template with a matching Kava v0.28.x image.
+The master template has no BEP3 atomic swaps or Kava Swap pools. The former
+pool reserves belong to `whale`, the sole liquidity provider. For historical
+tests of either module, use the `v0.28` template with a matching Kava v0.28.x image.
 
 ### Flags
 
